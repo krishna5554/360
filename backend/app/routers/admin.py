@@ -7,7 +7,16 @@ from sqlalchemy.orm import Session
 
 from ..audit import audit
 from ..db import get_db
-from ..models import AuditLog, BillingEntity, Budget, ClientAlias, Employee, FxRate, RateCard, User
+from ..models import (
+    AuditLog,
+    BillingEntity,
+    Budget,
+    ClientAlias,
+    Employee,
+    FxRate,
+    RateCard,
+    User,
+)
 from ..security import current_user, require_roles
 from ..services.mapping import resolve_account
 from ..services.tabular import norm

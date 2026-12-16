@@ -127,6 +127,8 @@ def compute(db: Session, account: Account, month: str) -> dict:
                                "missing": [d.day for d in missing]})
     unmapped_by_job = defaultdict(lambda: {"days": 0.0, "hours": 0.0, "staff": set(), "description": ""})
     for ln in unmapped:
+        emp = emps.get(ln.employee_id)
+        exc_cost += (emp.cost_per_day if emp else 0) * ln.days
         u = unmapped_by_job[ln.job_code]
         u["days"] += ln.days
         u["hours"] += ln.hours

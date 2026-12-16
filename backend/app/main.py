@@ -1,5 +1,10 @@
+import os
+from pathlib import Path
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import inspect
 
 from .db import SessionLocal, engine
@@ -29,6 +34,17 @@ def create_app() -> FastAPI:
 
             with SessionLocal() as db:
                 reset(engine, db)
+
+    static = os.environ.get("P360_STATIC_DIR")
+    if static and Path(static).is_dir():
+        app.mount("/assets", StaticFiles(directory=Path(static) / "assets"), name="assets")
+
+        @app.get("/{path:path}", include_in_schema=False)
+        def spa(path: str):
+            root = Path(static).resolve()
+            f = (root / path).resolve()
+            ok = path and f.is_file() and f.is_relative_to(root)
+            return FileResponse(f if ok else root / "index.html")
 
     return app
 

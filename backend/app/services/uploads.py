@@ -12,8 +12,16 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..models import Employee, Holiday, JobCodeMap, Leave, RateCard, Sow
-from .mapping import resolve_account, remap_lines
-from .tabular import Columns, UploadRefused, cell, norm, parse_date, parse_number, read_table
+from .mapping import remap_lines, resolve_account
+from .tabular import (
+    Columns,
+    UploadRefused,
+    cell,
+    norm,
+    parse_date,
+    parse_number,
+    read_table,
+)
 
 
 def _fmt(d: date | None) -> str:

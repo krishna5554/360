@@ -10,11 +10,10 @@ os.environ["P360_DATABASE_URL"] = f"sqlite:///{_tmp}/test.db"
 os.environ["P360_DATA_DIR"] = _tmp
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from fastapi.testclient import TestClient  # noqa: E402
-
-from app.db import SessionLocal, engine  # noqa: E402
-from app.main import app  # noqa: E402
-from app.seed import reset  # noqa: E402
+from app.db import SessionLocal, engine
+from app.main import app
+from app.seed import reset
+from fastapi.testclient import TestClient
 
 SAMPLES = Path(__file__).resolve().parents[2] / "samples"
 PASSWORD = "Project360!"

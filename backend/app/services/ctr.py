@@ -9,7 +9,17 @@ from sqlalchemy.orm import Session
 from ..models import Account, Employee, Sow, TimesheetLine
 from .locks import locked_status
 from .mapping import Matcher
-from .tabular import Columns, UploadRefused, cell, month_key, month_label, norm, parse_date, parse_number, read_table
+from .tabular import (
+    Columns,
+    UploadRefused,
+    cell,
+    month_key,
+    month_label,
+    norm,
+    parse_date,
+    parse_number,
+    read_table,
+)
 
 HOURS_PER_DAY = 8.0
 STATUSES = {"approved": "Approved", "pending": "Pending", "notsubmitted": "Not Submitted", "submitted": "Pending"}

@@ -1,10 +1,9 @@
 """Rules beyond the R1 script: security, idempotency, reopen and rebuild."""
 
 import pytest
-from fastapi.testclient import TestClient
-
 from app.main import app
 from conftest import Api, fresh_demo
+from fastapi.testclient import TestClient
 
 
 @pytest.fixture()
