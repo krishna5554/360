@@ -1,0 +1,10 @@
+Staff Name,Employee ID,Job Code,Project Description,Approving Manager,Date,Hours
+Asha Menon,TST1001,DEMO-RD-SUPPORT,Release support,Hannah Wright,2026-12-01,8
+Asha Menon,TST1001,DEMO-RD-SUPPORT,Release support,Hannah Wright,2026-12-02,8
+Asha Menon,TST1001,DEMO-RD-SUPPORT,Release support,Hannah Wright,2026-12-03,8
+Ben Carter,TST1002,VX-INFRA-SUPPORT,Infrastructure support,Hannah Wright,2026-12-01,8
+Ben Carter,TST1002,VX-INFRA-SUPPORT,Infrastructure support,Hannah Wright,2026-12-02,8
+Ben Carter,TST1002,VX-INFRA-SUPPORT,Infrastructure support,Hannah Wright,2026-12-03,8
+Chitra Rao,TST1003,NB-IPM-002,Integration platform support,Hannah Wright,2026-12-01,8
+Chitra Rao,TST1003,NB-IPM-002,Integration platform support,Hannah Wright,2026-12-02,8
+Dev Kapoor,TST1099,DEMO-RD-SUPPORT,Release support,Hannah Wright,2026-12-02,8

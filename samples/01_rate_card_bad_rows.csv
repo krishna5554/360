@@ -1,0 +1,11 @@
+Class,Role,Location,Currency,Day Rate,Valid From,Valid To
+,Integration Developer,India,GBP,300,2026-04-01,2027-03-31
+C3,,India,GBP,300,2026-04-01,2027-03-31
+C3,Integration Developer,India,POUNDS,300,2026-04-01,2027-03-31
+C3,Integration Developer,India,GBP,0,2026-04-01,2027-03-31
+C3,Integration Developer,India,GBP,-50,2026-04-01,2027-03-31
+C3,Integration Developer,India,GBP,300,31/13/2026,2027-03-31
+C3,Integration Developer,India,GBP,300,2027-04-01,2026-03-31
+C7,Data Engineer,India,GBP,260,2026-04-01,2027-03-31
+C7,Data Engineer,India,GBP,270,2026-04-01,2027-03-31
+C7,Data Engineer,Bengaluru Whitefield Campus,GBP,260,2026-04-01,

@@ -1,0 +1,14 @@
+Employee ID,Date,From,To,Days,Leave Type
+TST1001,19/12/2026,,,1,Annual
+TST1001,25/12/2026,,,1,Annual
+TST1098,07/12/2026,,,1,Annual
+TST1004,07/12/2026,,,1,Annual
+TST1001,07/12/2026,,,2,Annual
+TST1003,,10/12/2026,08/12/2026,,Annual
+TST1003,,01/01/2027,15/02/2027,,Annual
+TST1003,,04/01/2027,08/01/2027,3,Annual
+TST1001,08/12/2026,,,half,Annual
+TST1001,11/01/2027,,,1,Annual
+TST1001,11/01/2027,,,1,Annual
+TST1003,,,,1,Annual
+TST1001,12/01/2027,,,1,Annual leave for a family wedding abroad
