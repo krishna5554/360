@@ -1,10 +1,11 @@
 """Release 1 acceptance: R1-01 to R1-29, run in order on one fresh demo database,
 exactly as Tester 1 ran them. Each assertion matches the test-case doc's Expected line."""
 
-from app.db import SessionLocal
-from app.models import Holiday, JobCodeMap, Leave, RateCard, TimesheetLine
 from conftest import Api
 from sqlalchemy import func, select
+
+from app.db import SessionLocal
+from app.models import Holiday, JobCodeMap, Leave, RateCard, TimesheetLine
 
 
 def count(model):
