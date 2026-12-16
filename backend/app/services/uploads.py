@@ -8,7 +8,7 @@ Every upload:
 
 from datetime import date, timedelta
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ..models import Employee, Holiday, JobCodeMap, Leave, RateCard, Sow
@@ -103,9 +103,9 @@ def upload_rate_card(db: Session, filename: str, content: bytes) -> dict:
     for klass, role, loc, cur, rate, vf, vt in good:
         existing = db.scalar(
             select(RateCard).where(
-                RateCard.klass.ilike(klass),
-                RateCard.role.ilike(role),
-                RateCard.location.ilike(loc),
+                func.lower(RateCard.klass) == klass.lower(),
+                func.lower(RateCard.role) == role.lower(),
+                func.lower(RateCard.location) == loc.lower(),
                 RateCard.currency == cur,
                 RateCard.valid_from.is_(None) if vf is None else RateCard.valid_from == vf,
             )

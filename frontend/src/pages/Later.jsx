@@ -79,10 +79,16 @@ export function PmoInbox() {
   const { user } = useAuth();
   const { data, error, loading, reload } = useApi("/api/pmo/inbox");
   const [toast, setToast] = useState("");
+  const [failed, setFailed] = useState("");
   async function accept(id) {
-    await api(`/api/pmo/inbox/${id}/accept`, { method: "POST" });
-    setToast("Deal accepted into PMO");
-    reload();
+    setFailed("");
+    try {
+      await api(`/api/pmo/inbox/${id}/accept`, { method: "POST" });
+      setToast("Deal accepted into PMO");
+      reload();
+    } catch (e) {
+      setFailed(e.message);
+    }
   }
   return (
     <>
@@ -93,7 +99,7 @@ export function PmoInbox() {
       <Preview release="2">
         SOW creation from templates starts here in Release 2.
       </Preview>
-      <ErrorNote error={error} />
+      <ErrorNote error={error || failed} />
       {loading ? (
         <Loading />
       ) : (

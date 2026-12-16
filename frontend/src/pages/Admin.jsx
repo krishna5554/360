@@ -142,6 +142,7 @@ function Rates({ user, notify }) {
   const [adding, setAdding] = useState(false);
   const [costFor, setCostFor] = useState(null);
   const edit = can(user, "editRates");
+  const money = can(user, "seeFinancials");
   return (
     <>
       <div className="row mb">
@@ -176,8 +177,8 @@ function Rates({ user, notify }) {
                 <th>Location</th>
                 <th>Currency</th>
                 <th className="num">Bill / day</th>
-                <th className="num">Cost / day</th>
-                <th className="num">Margin</th>
+                {money && <th className="num">Cost / day</th>}
+                {money && <th className="num">Margin</th>}
                 <th>Valid</th>
               </tr>
             </thead>
@@ -189,24 +190,28 @@ function Rates({ user, notify }) {
                   <td>{r.location}</td>
                   <td>{r.currency}</td>
                   <td className="num">{fmt.num(r.day_rate)}</td>
-                  <td className="num">
-                    {r.cost_per_day != null ? (
-                      fmt.num(r.cost_per_day)
-                    ) : edit ? (
-                      <button
-                        className="pill amber"
-                        style={{ border: 0, cursor: "pointer" }}
-                        onClick={() => setCostFor(r)}
-                      >
-                        not set
-                      </button>
-                    ) : (
-                      <Pill tone="amber">not set</Pill>
-                    )}
-                  </td>
-                  <td className="num">
-                    {r.margin == null ? "—" : `${fmt.num(r.margin, 1)}%`}
-                  </td>
+                  {money && (
+                    <td className="num">
+                      {r.cost_per_day != null ? (
+                        fmt.num(r.cost_per_day)
+                      ) : edit ? (
+                        <button
+                          className="pill amber"
+                          style={{ border: 0, cursor: "pointer" }}
+                          onClick={() => setCostFor(r)}
+                        >
+                          not set
+                        </button>
+                      ) : (
+                        <Pill tone="amber">not set</Pill>
+                      )}
+                    </td>
+                  )}
+                  {money && (
+                    <td className="num">
+                      {r.margin == null ? "—" : `${fmt.num(r.margin, 1)}%`}
+                    </td>
+                  )}
                   <td>
                     {r.valid_from
                       ? `${fmt.date(r.valid_from)} – ${r.valid_to ? fmt.date(r.valid_to) : "open"}`

@@ -3,7 +3,7 @@
 from collections import defaultdict
 from datetime import date
 
-from sqlalchemy import delete, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..models import Account, Employee, Sow, TimesheetLine
@@ -55,7 +55,7 @@ def _check_locks(db: Session, lines: list[dict], matcher: Matcher) -> None:
     for ln in lines:
         m = matcher.match(ln["job_code"], ln["project"], ln["client"])
         ln["sow_id"], ln["job_map_id"] = (m.sow_id, m.id) if m else (None, None)
-        acc_id = sow_acc.get(ln["sow_id"])
+        acc_id = sow_acc.get(ln["sow_id"]) or (matcher.account_id(ln["client"]) if ln["client"] else None)
         key = (acc_id, ln["month"])
         if acc_id is None or key in seen:
             continue
@@ -121,6 +121,9 @@ def _import_ctr(db: Session, headers, rows, cols: Columns) -> dict:
             return
         if not hours:
             return
+        if hours < 0:
+            errors.append({"row": rn, "reason": "Hours must be above 0"})
+            return
         code = cell(r[id_col]) if id_col is not None else ""
         name = cell(r[name_col]) if name_col is not None else ""
         emp = emps.get(code.lower()) if code else None
@@ -158,6 +161,10 @@ def _import_ctr(db: Session, headers, rows, cols: Columns) -> dict:
             for i, d in day_cols:
                 add(rn, r, d, r[i] if i < len(r) else None)
     if not lines:
+        if errors:
+            raise UploadRefused(
+                "No timesheet lines could be loaded. " + "; ".join(f"Row {e['row']}: {e['reason']}" for e in errors)
+            )
         raise UploadRefused(CTR_HINT)
     matcher = Matcher(db)
     _check_locks(db, lines, matcher)
@@ -211,7 +218,7 @@ def _import_timelog(db: Session, headers, rows, cols: Columns) -> dict:
                     "(each day should be between 0 and 1). Nothing was loaded."
                 )
     emps = _employees(db)
-    errors, lines = [], []
+    errors, lines, seen = [], [], {}
     for rn, r in rows:
         if _is_totals(r, cols):
             errors.append({"row": rn, "reason": "Totals row"})
@@ -232,6 +239,9 @@ def _import_timelog(db: Session, headers, rows, cols: Columns) -> dict:
             except ValueError:
                 bad = f"'{cell(r[i])}' on {d.strftime('%d-%b-%Y')} is not a number"
                 break
+            if v and v < 0:
+                bad = f"{v:g} on {d.strftime('%d-%b-%Y')} is below 0"
+                break
             if v:
                 vals.append((d, v))
         if bad:
@@ -240,6 +250,13 @@ def _import_timelog(db: Session, headers, rows, cols: Columns) -> dict:
         if not vals:
             errors.append({"row": rn, "reason": "No days logged"})
             continue
+        job, project = cell(cols.get(r, "Job Name", "Job")), cell(cols.get(r, "Project Name", "Project"))
+        clash = next((seen[(code, d, job, project)] for d, _ in vals if (code, d, job, project) in seen), None)
+        if clash:
+            errors.append({"row": rn, "reason": f"Same person, date and job as row {clash}"})
+            continue
+        for d, _ in vals:
+            seen[(code, d, job, project)] = rn
         emp = emps.get(code.lower())
         for d, v in vals:
             lines.append(
@@ -254,16 +271,34 @@ def _import_timelog(db: Session, headers, rows, cols: Columns) -> dict:
         raise UploadRefused("No timelog rows could be loaded. " + "; ".join(f"Row {e['row']}: {e['reason']}" for e in errors))
     matcher = Matcher(db)
     _check_locks(db, lines, matcher)
-    # Uploading again replaces each person's timelog lines for the days the file covers.
+    # Uploading again replaces each person's timelog lines for the days the file covers:
+    # lines no longer in the file are removed (unless their month is signed off), the rest are upserted.
     first, last = min(d for _, d in day_cols), max(d for _, d in day_cols)
-    for code in {ln["staff_code"] for ln in lines}:
-        db.execute(
-            delete(TimesheetLine).where(
-                TimesheetLine.staff_code == code,
+    keep = {(ln["staff_code"], ln["date"], ln["job_code"], ln["project"]) for ln in lines}
+    sow_acc = {s.id: s.account_id for s in db.scalars(select(Sow))}
+    stale = [
+        old
+        for old in db.scalars(
+            select(TimesheetLine).where(
+                TimesheetLine.staff_code.in_({ln["staff_code"] for ln in lines}),
                 TimesheetLine.date.between(first, last),
                 TimesheetLine.source == "timelog",
             )
         )
+        if (old.staff_code, old.date, old.job_code, old.project) not in keep
+    ]
+    for old in stale:
+        acc_id = sow_acc.get(old.sow_id)
+        status = acc_id and locked_status(db, acc_id, old.month)
+        if status:
+            acc = db.get(Account, acc_id)
+            raise UploadRefused(
+                f"{month_label(old.month)} is signed off for {acc.name} ({status}); "
+                "reopen it first. Nothing was uploaded."
+            )
+    for old in stale:
+        db.delete(old)
+    db.flush()
     new, updated, unchanged = _save(db, lines)
     by_status = defaultdict(float)
     for ln in lines:

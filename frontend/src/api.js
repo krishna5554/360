@@ -35,6 +35,7 @@ export async function api(path, { method = "GET", body, form } = {}) {
     window.dispatchEvent(new Event("p360:signed-out"));
   }
   if (!res.ok) throw new ApiError(messageFrom(data, res.status), res.status);
+  if (method !== "GET") window.dispatchEvent(new Event("p360:refresh-badges"));
   return data;
 }
 

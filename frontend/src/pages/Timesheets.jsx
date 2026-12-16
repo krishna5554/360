@@ -982,8 +982,13 @@ function HolidaysLeave({ notify }) {
   const [error, setError] = useState("");
   const pmo = can(user, "editLeave");
   async function del(path, reload) {
-    await api(path, { method: "DELETE" });
-    reload();
+    setError("");
+    try {
+      await api(path, { method: "DELETE" });
+      reload();
+    } catch (e) {
+      setError(e.message);
+    }
   }
   async function save() {
     setError("");
@@ -1025,6 +1030,7 @@ function HolidaysLeave({ notify }) {
           />
         </div>
       )}
+      {error && !adding && <div className="error-text mb">{error}</div>}
       <div className="two">
         <Card
           title="Public holidays"

@@ -73,3 +73,43 @@ def test_signoff_needs_pmo_role(c):
 def test_sales_dashboard_has_no_financials(c):
     assert Api(c, "sales@sandhata.com").get("/api/dashboard").json()["financials"] is None
     assert Api(c, "cfo@sandhata.com").get("/api/dashboard").json()["financials"] is not None
+
+
+TL_HEAD = "Emp ID,Emp Name,Job Name,Project Name,Client Name,Status,02-Nov-2026,Total Divided Hours\n"
+
+
+def test_unmapped_line_in_locked_month_refused(c):
+    pmo = Api(c, "sowlead@sandhata.com")
+    body = TL_HEAD + "SAN1001,Karthik Reddy,NEW-UNMAPPED-JOB,,Vertex Telecom UK,Approved,1,8\n"
+    r = pmo.upload_bytes("/api/timesheets/upload", "t.csv", body)
+    assert r.status_code == 400 and "November 2026 is signed off for Vertex Telecom UK" in r.json()["detail"]
+
+
+def test_duplicate_timelog_rows_reported(c):
+    pmo = Api(c, "sowlead@sandhata.com")
+    head = TL_HEAD.replace("02-Nov-2026", "07-Dec-2026")
+    row = "SAN1001,Karthik Reddy,VX-API-P2-QA,,,Approved,1,8\n"
+    r = pmo.upload_bytes("/api/timesheets/upload", "t.csv", head + row + row)
+    assert r.status_code == 200, r.text
+    assert r.json()["errors"] == [{"row": 3, "reason": "Same person, date and job as row 2"}]
+
+
+def test_timelog_reupload_is_unchanged(c):
+    pmo = Api(c, "sowlead@sandhata.com")
+    first = pmo.upload("/api/timesheets/upload", "08_timelog_valid.csv").json()
+    again = pmo.upload("/api/timesheets/upload", "08_timelog_valid.csv").json()
+    assert first["counts"]["new"] > 0 and again["counts"]["new"] == 0 and again["counts"]["updated"] == 0
+
+
+def test_negative_hours_skipped(c):
+    pmo = Api(c, "sowlead@sandhata.com")
+    body = "Staff Name,Employee ID,Job Code,Date,Hours\nKarthik Reddy,SAN1001,VX-API-P2-QA,2026-12-07,-8\n"
+    r = pmo.upload_bytes("/api/timesheets/upload", "t.csv", body)
+    assert r.status_code == 400  # nothing loadable; the reason is given
+    assert "Row 2: Hours must be above 0" in r.json()["detail"]
+
+
+def test_sales_sees_no_costs_or_budgets(c):
+    sales = Api(c, "sales@sandhata.com")
+    assert all(r["cost_per_day"] is None and r["margin"] is None for r in sales.get("/api/admin/rate-card").json())
+    assert sales.get("/api/admin/budgets").status_code == 403

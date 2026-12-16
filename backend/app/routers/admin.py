@@ -32,12 +32,13 @@ audit_viewers = require_roles("finance", "management")
 
 # ------------------------------------------------------------------ rate card
 @router.get("/rate-card")
-def rate_card(db: Session = Depends(get_db), _=Depends(current_user)):
+def rate_card(db: Session = Depends(get_db), user: User = Depends(current_user)):
+    money = user.role in ("admin", "finance", "management", "pmo")
     rows = db.scalars(select(RateCard).order_by(RateCard.role, RateCard.klass, RateCard.valid_from)).all()
     return [
         {"id": r.id, "klass": r.klass, "role": r.role, "location": r.location, "currency": r.currency,
-         "day_rate": r.day_rate, "cost_per_day": r.cost_per_day,
-         "margin": round((r.day_rate - r.cost_per_day) / r.day_rate * 100, 1) if r.cost_per_day else None,
+         "day_rate": r.day_rate, "cost_per_day": r.cost_per_day if money else None,
+         "margin": round((r.day_rate - r.cost_per_day) / r.day_rate * 100, 1) if money and r.cost_per_day else None,
          "valid_from": r.valid_from, "valid_to": r.valid_to}
         for r in rows
     ]
@@ -171,7 +172,7 @@ def add_fx(body: FxIn, db: Session = Depends(get_db), me: User = Depends(finance
 
 
 @router.get("/budgets")
-def budgets(db: Session = Depends(get_db), _=Depends(current_user)):
+def budgets(db: Session = Depends(get_db), _=Depends(viewers)):
     return [
         {"id": b.id, "account": b.account.name, "year": b.year, "revenue": b.revenue, "cost": b.cost,
          "margin": round((b.revenue - b.cost) / b.revenue * 100, 1) if b.revenue else None}

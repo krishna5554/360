@@ -62,11 +62,13 @@ def remap_lines(db: Session, lines=None) -> tuple[int, list[dict]]:
     for line in lines:
         m = matcher.match(line.job_code, line.project, line.client)
         new_sow = m.sow_id if m else None
-        if new_sow == line.sow_id:
-            line.job_map_id = m.id if m else None  # same SOW: only the rate source changes
-            continue
         accounts = {sow_acc.get(line.sow_id), sow_acc.get(new_sow)} - {None}
-        if any(locked_status(db, a, line.month) for a in accounts):
+        locked = any(locked_status(db, a, line.month) for a in accounts)
+        if new_sow == line.sow_id:
+            if not locked:
+                line.job_map_id = m.id if m else None  # same SOW: only the rate source changes
+            continue
+        if locked:
             held.append({"staff": line.staff_name, "job": line.job_code, "date": line.date.isoformat()})
             continue
         if new_sow != line.sow_id:

@@ -44,6 +44,15 @@ export default function Layout() {
   });
 
   useEffect(() => {
+    const refresh = () =>
+      api("/api/nav")
+        .then(setBadges)
+        .catch(() => {});
+    window.addEventListener("p360:refresh-badges", refresh);
+    return () => window.removeEventListener("p360:refresh-badges", refresh);
+  }, []);
+
+  useEffect(() => {
     api("/api/nav")
       .then(setBadges)
       .catch(() => {});

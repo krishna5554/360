@@ -44,6 +44,9 @@ class Api:
     def put(self, url, json):
         return self.client.put(url, headers=self.h, json=json)
 
+    def upload_bytes(self, url, name, text):
+        return self.client.post(url, headers=self.h, files={"file": (name, text.encode())})
+
     def upload(self, url, name):
         with open(SAMPLES / name, "rb") as f:
             return self.client.post(url, headers=self.h, files={"file": (name, f.read())})
