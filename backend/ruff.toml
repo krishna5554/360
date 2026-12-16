@@ -1,0 +1,7 @@
+line-length = 120
+[lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008", "B904", "B007", "E501"]
+
+[lint.per-file-ignores]
+"tests/*" = ["E402"]

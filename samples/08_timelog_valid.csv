@@ -1,0 +1,8 @@
+Emp ID,Emp Name,Job Name,Project Name,Client Name,Status,07-Dec-2026,08-Dec-2026,09-Dec-2026,10-Dec-2026,11-Dec-2026,Total Divided Hours
+TST1001,Asha Menon,DEMO-RD-SUPPORT,,Vertex Group,Approved,1,1,,,,16
+TST1001,Asha Menon,Development,Release Domain,Vertex Group,Pending,,,0.5,,,4.0
+TST1002,Ben Carter,VX-INFRA-SUPPORT,,,Approved,1,1,1,1,,32
+TST1002,Ben Carter,VX-INFRA-SUPPORT,,,Not Submitted,,,,,1,8
+TST1003,Chitra Rao,NB-IPM-002,,Northbridge,Approved,1,1,,,,16
+TST1003,Chitra Rao,Development,Integration platform,Northbridge,Approved,,,1,0.5,,12.0
+,Total,,,,,3,3,2.5,1.5,1,88
